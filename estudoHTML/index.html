@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Lista de Tarefas</title>
+</head>
+<body>
+    <div class="decorative-shapes" aria-hidden="true">
+        <span class="quadrado-maior"></span>
+        <span class="quadrado-menor"></span>
+    </div>
+
+    <div class="page-wrapper">
+        <header class="topbar">
+            <div class="site-brand">Tarefas</div>
+            <nav class="site-nav">
+                <a href="index.html">Home</a>
+                <a href="sobre.html">Sobre</a>
+                <a href="contato.html">Contato</a>
+            </nav>
+        </header>
+
+        <main class="content-card">
+            <section class="hero">
+                <h1>Organize seu dia com mais leveza</h1>
+                <p>Adicione tarefas rápidas, edite e exclua conforme precisar.</p>
+            </section>
+
+            <section class="task-panel">
+                <form class="task-form" onsubmit="event.preventDefault(); salvarDados();">
+                    <label for="entrada">Nova tarefa</label>
+                    <div class="input-row">
+                        <input id="entrada" type="text" placeholder="Digite sua próxima tarefa" autocomplete="off" />
+                        <button id="clickEnter" type="submit">Salvar</button>
+                    </div>
+                </form>
+
+                <div id="editar" class="editor-area"></div>
+
+                <div class="task-list-wrapper">
+                    <h2>Tarefas a fazer</h2>
+                    <ul id="resultados" class="task-list"></ul>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const listaDeTarefas = [];
+        let index = 0;
+
+        function salvarDados() {
+            const entradaEl = document.getElementById('entrada');
+            const entrada = entradaEl.value.trim();
+            if (!entrada) {
+                entradaEl.focus();
+                return;
+            }
+
+            const entradaObj = { id: index++, texto: entrada };
+            listaDeTarefas.push(entradaObj);
+            entradaEl.value = '';
+            mostrar();
+        }
+
+        function mostrar() {
+            const ul = document.getElementById('resultados');
+            if (listaDeTarefas.length === 0) {
+                ul.innerHTML = '<li class="empty-state">Nenhuma tarefa adicionada ainda.</li>';
+                return;
+            }
+
+            ul.innerHTML = listaDeTarefas.map(item => `
+                <li>
+                    <span>${item.texto}</span>
+                    <div class="task-actions">
+                        <button class="edit-button" onClick="editar(${item.id})">Editar</button>
+                        <button class="delete-button" onClick="deletar(${item.id})">Deletar</button>
+                    </div>
+                </li>
+            `).join('');
+        }
+
+        function editar(id) {
+            const item = listaDeTarefas.find(x => x.id === id);
+            if (!item) return;
+            const diveditar = document.getElementById('editar');
+            diveditar.innerHTML = `
+                <div class="edit-card">
+                    <input type="text" id="textoParaEditar" value="${item.texto}" />
+                    <div style="display:flex;gap:8px;">
+                        <button onClick="editarDados(${id})">Salvar alterações</button>
+                        <button onClick="cancelarEdicao()">Cancelar</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('textoParaEditar').focus();
+        }
+
+        function editarDados(id) {
+            const el = document.getElementById('textoParaEditar');
+            if (!el) return;
+            const texto = el.value.trim();
+            if (!texto) {
+                el.focus();
+                return;
+            }
+            const item = listaDeTarefas.find(x => x.id === id);
+            if (!item) return;
+            item.texto = texto;
+            document.getElementById('editar').innerHTML = '';
+            mostrar();
+        }
+
+        function cancelarEdicao() {
+            document.getElementById('editar').innerHTML = '';
+        }
+
+        function deletar(id) {
+            const nova = listaDeTarefas.filter(x => x.id !== id);
+            // update array in place
+            listaDeTarefas.length = 0;
+            nova.forEach(x => listaDeTarefas.push(x));
+            mostrar();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const entrada = document.getElementById('entrada');
+            entrada.addEventListener('keydown', function(event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    salvarDados();
+                }
+            });
+            mostrar();
+        });
+    </script>
+
+</body>
+</html>
+
