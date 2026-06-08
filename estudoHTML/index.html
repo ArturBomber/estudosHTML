@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="PT-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Document</title>
+</head>
+<body>
+    <div class="tarefas">
+        <p>Adicione sua tarefa </p>
+        <input id="entrada" type="text" value=""/> 
+        <button id="clickEnter" onClick="salvarDados()">Salvar</button>
+    </div>
+
+    <br>
+    <p1>Tarefas a fazer:</p1>
+    <div id="editar"></div>
+    
+    <div>
+        <ul id="resultados"></ul>
+    </div>
+
+    <!-- Exemplo de quadrados usando spans e CSS -->
+    <div class="container">
+        <span class="quadrado-maior">
+            <span class="quadrado-menor"></span>
+        </span>
+    </div>
+
+    
+    <!-- Exemplo de logo-->
+    <div class="logo" style="font-size: 30px;">Tarefas</div>
+    <nav>
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="sobre.html">Sobre</a></li>
+            <li><a href="contato.html">Contato</a></li>
+        </ul>
+    </nav>
+
+    <script>
+        let listaDeTarefas= [];
+        index = 0;
+        
+        function salvarDados() {
+            let entrada = document.getElementById('entrada').value;
+            let entradaObj = {
+                id: index,
+                texto: entrada
+            };
+            index++;
+            listaDeTarefas.push(entradaObj); 
+            mostrar();        
+        };
+
+        function mostrar (){
+            let ul = document.getElementById('resultados');
+            let html = "";
+            listaDeTarefas.forEach(elemento => {
+                html += `<li>
+                    ${elemento.texto} 
+                    <button onClick="editar(${elemento.id})">
+                        editar                        
+                    </button>
+                    <button onClick="deletar(${elemento.id})">
+                        Deletar                        
+                    </button>
+                </li>`;
+            });
+
+            ul.innerHTML = html;
+        };
+
+        function editar (id){
+            let resultado = listaDeTarefas.find(obj => obj.id === id);
+            let html = `<input type="text" id="textoParaEditar"> 
+                <button onClick="editarDados(${id})">editar</button>`;
+            let diveditar = document.getElementById('editar');
+            diveditar.innerHTML = html;
+        };
+
+        function editarDados (id){
+            let textoParaEditar = document.getElementById('textoParaEditar').value;
+            let resultado = listaDeTarefas.find(obj => obj.id === id);
+            resultado.texto = textoParaEditar;
+            mostrar();
+        };
+
+        function deletar (id){
+            let novaLista = listaDeTarefas.filter(obj => obj.id !== id);
+            listaDeTarefas = novaLista;
+            mostrar();
+
+        };
+
+        document.getElementById('entrada').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault(); // Evita o comportamento padrão do Enter
+                salvarDados();
+            }
+        });
+        
+    </script>
+
+</body>
+</html>
+
